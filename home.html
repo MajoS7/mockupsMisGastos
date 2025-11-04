@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MisGastos - Home</title>
+    <style>
+      /* === CONFIGURACIÓN BASE === */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        height: 100%;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial;
+        background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+        color: #0f172a;
+      }
+
+      /* === HEADER === */
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(8px);
+        padding: 1rem 2rem;
+        color: #fff;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .header h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .search-box {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        border-radius: 25px;
+        padding: 0.4rem 1rem;
+        color: #fff;
+        outline: none;
+        font-size: 0.9rem;
+        width: 180px;
+        transition: 0.3s;
+      }
+
+      .search-box::placeholder {
+        color: #e0e0e0;
+      }
+
+      .search-box:focus {
+        background: rgba(255, 255, 255, 0.3);
+        width: 220px;
+      }
+
+      .logout-btn {
+        background: transparent;
+        border: none;
+        color: #fff;
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .logout-btn:hover {
+        transform: scale(1.1);
+        opacity: 0.8;
+      }
+
+      /* === CONTENIDO PRINCIPAL === */
+      .main-content {
+        flex: 1;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      /* === TARJETAS DE TRANSACCIÓN === */
+      .transaction-card {
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 15px;
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: 0.3s;
+      }
+
+      .transaction-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+      }
+
+      .transaction-info {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .transaction-title {
+        font-weight: 600;
+        margin: 0;
+        color: #333;
+      }
+
+      .transaction-date {
+        margin: 3px 0 0;
+        font-size: 0.9rem;
+        color: #777;
+      }
+
+      .transaction-right {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+      }
+
+      .transaction-amount {
+        font-weight: bold;
+        font-size: 1.1rem;
+      }
+
+      .transaction-amount.negative {
+        color: #e74c3c;
+      }
+
+      .transaction-amount.positive {
+        color: #27ae60;
+      }
+
+      .icon-btn {
+        background: transparent;
+        border: none;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .icon-btn.edit {
+        color: #06b6d4;
+      }
+
+      .icon-btn.delete {
+        color: #e74c3c;
+      }
+
+      .icon-btn:hover {
+        transform: scale(1.15);
+      }
+
+      /* === BOTÓN FLOTANTE === */
+      .add-btn {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        background: #5a6ba8;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        font-size: 1.8rem;
+        width: 55px;
+        height: 55px;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+        transition: 0.3s;
+      }
+
+      .add-btn:hover {
+        transform: scale(1.1);
+        background: #4a5a8d;
+      }
+
+      /* === MODAL === */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(4px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+      }
+
+      .modal-overlay.active {
+        visibility: visible;
+        opacity: 1;
+      }
+
+      .modal {
+        background: #fff;
+        border-radius: 15px;
+        padding: 2rem;
+        width: 90%;
+        max-width: 400px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        transform: scale(0.95);
+        transition: transform 0.3s ease;
+      }
+
+      .modal-overlay.active .modal {
+        transform: scale(1);
+      }
+
+      .modal h2 {
+        text-align: center;
+        color: #4f46e5;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+      }
+
+      .modal input,
+      .modal select {
+        padding: 0.6rem;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 0.95rem;
+        outline: none;
+      }
+
+      .modal .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.8rem;
+        margin-top: 0.5rem;
+      }
+
+      .btn {
+        padding: 0.5rem 1.2rem;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s;
+      }
+
+      .btn.cancel {
+        background: #e74c3c;
+        color: #fff;
+      }
+
+      .btn.add {
+        background: #4f46e5;
+        color: #fff;
+      }
+
+      .btn:hover {
+        opacity: 0.85;
+      }
+
+      /* === RESPONSIVE === */
+      @media (max-width: 600px) {
+        .header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.5rem;
+        }
+
+        .header h1 {
+          font-size: 1.2rem;
+        }
+
+        .search-box {
+          width: 100%;
+        }
+
+        .transaction-card {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.5rem;
+        }
+
+        .transaction-right {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .add-btn {
+          width: 50px;
+          height: 50px;
+          font-size: 1.6rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="header">
+      
+    <h1>Mis Transacciones</h1>
+      
+      <input
+        type="text"
+        class="search-box"
+        placeholder="Buscar transacción..."
+      />
+      <button class="logout-btn" title="Cerrar sesión">⎋</button>
+    </header>
+
+    <main class="main-content">
+      <div class="transaction-card">
+        <div class="transaction-info">
+          <p class="transaction-title">Pago Netflix</p>
+          <p class="transaction-date">02 Nov 2025</p>
+        </div>
+        <div class="transaction-right">
+          <p class="transaction-amount negative">- $15.000</p>
+          <button class="icon-btn edit" title="Editar">✏️</button>
+          <button class="icon-btn delete" title="Eliminar">🗑️</button>
+        </div>
+      </div>
+
+      <div class="transaction-card">
+        <div class="transaction-info">
+          <p class="transaction-title">Ingreso nómina</p>
+          <p class="transaction-date">01 Nov 2025</p>
+        </div>
+        <div class="transaction-right">
+          <p class="transaction-amount positive">+ $2.500.000</p>
+          <button class="icon-btn edit" title="Editar">✏️</button>
+          <button class="icon-btn delete" title="Eliminar">🗑️</button>
+        </div>
+      </div>
+
+      <div class="transaction-card">
+        <div class="transaction-info">
+          <p class="transaction-title">Compra supermercado</p>
+          <p class="transaction-date">30 Oct 2025</p>
+        </div>
+        <div class="transaction-right">
+          <p class="transaction-amount negative">- $180.000</p>
+          <button class="icon-btn edit" title="Editar">✏️</button>
+          <button class="icon-btn delete" title="Eliminar">🗑️</button>
+        </div>
+      </div>
+    </main>
+
+    <button class="add-btn" title="Agregar transacción">+</button>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal">
+        <h2>Nueva Transacción</h2>
+        <input type="text" placeholder="Descripción" />
+        <input type="number" placeholder="Monto" />
+        <select>
+          <option>Gasto</option>
+          <option>Ingreso</option>
+        </select>
+        <input type="date" />
+        <div class="actions">
+          <button class="btn cancel" id="btnCancel">Cancelar</button>
+          <button class="btn add" id="btnAdd">Agregar</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const modalOverlay = document.getElementById("modalOverlay");
+      const addBtn = document.querySelector(".add-btn");
+      const btnCancel = document.getElementById("btnCancel");
+      const btnAdd = document.getElementById("btnAdd");
+
+      // Mostrar modal
+      addBtn.addEventListener("click", () => {
+        modalOverlay.classList.add("active");
+      });
+
+      // Ocultar modal
+      const closeModal = () => {
+        modalOverlay.classList.remove("active");
+      };
+
+      btnCancel.addEventListener("click", closeModal);
+      btnAdd.addEventListener("click", closeModal);
+    </script>
+  </body>
+</html>
